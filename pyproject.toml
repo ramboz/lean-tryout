@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "readtime"
+version = "0.3.0"
+description = "Says how long a text takes to read"
+requires-python = ">=3.9"
+
+[project.scripts]
+readtime = "readtime.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
