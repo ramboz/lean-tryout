@@ -1,0 +1,16 @@
+{
+  "setup": "python3 -I -m venv .venv && .venv/bin/python -I -m pip install -q -e . pytest",
+  "checks": {
+    "unit": ".venv/bin/pytest -q tests"
+  },
+  "run_tests": ".venv/bin/pytest -q --junitxml={report} {files}",
+  "owner_files": ["servo.json", "hopper.json", "acceptance/**", ".github/**", "pyproject.toml", "**/conftest.py", "pytest.ini", ".pytest.ini",
+    "pytest.toml", ".pytest.toml", "setup.cfg", "setup.py", ".venv", "tox.ini", "pytest.py", "pytest/**",
+    "**/sitecustomize.py", "**/*.dist-info/**", "**/*.egg-info/**"],
+  "docs": ["docs/**", "*.md"],
+  "tests": ["tests/**"],
+  "owners": ["ramboz"],
+  "workers": ["hopper/**"],
+  "timeout_minutes": 10,
+  "review": {"model": "claude-sonnet-5-6", "max_usd": 0.5}
+}
