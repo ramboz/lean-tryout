@@ -19,6 +19,7 @@ A script that uses `readtime` has to take `name: 3 min` apart, which is fragile 
 - More fields than the file and its minutes, such as the word count or the speed.
 - Errors as JSON. They stay text on standard error.
 - Reading from standard input.
+- File names whose bytes are not valid text.
 
 ## Slices
 

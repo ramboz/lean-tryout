@@ -22,11 +22,16 @@ def run(capsys, *args):
     return code, out, err
 
 
+def one_line(out):
+    return out.endswith("\n") and out.count("\n") == 1
+
+
 def test_one_file_is_an_array(tmp_path, capsys):
     code, out, err = run(capsys, "--json", write(tmp_path, "a.txt", 250))
     result = json.loads(out)
     assert result == [{"file": "a.txt", "minutes": 2}]
     assert type(result[0]["minutes"]) is int
+    assert one_line(out)
     assert (code, err) == (0, "")
 
 
@@ -34,6 +39,7 @@ def test_order_and_repeats(tmp_path, capsys):
     write(tmp_path, "a.txt", 250)
     write(tmp_path, "b.txt", 1)
     code, out, _ = run(capsys, "--json", "b.txt", "a.txt", "b.txt")
+    assert one_line(out)
     b = {"file": "b.txt", "minutes": 1}
     assert json.loads(out) == [b, {"file": "a.txt", "minutes": 2}, b]
     assert code == 0
@@ -57,6 +63,15 @@ def test_the_name_as_given(tmp_path, capsys, name):
     assert json.loads(out) == [{"file": name, "minutes": 1}]
 
 
+# The hex digits of an escape may be in either case.
+@pytest.mark.parametrize("name, written", [("été.txt", r"\u00e9t\u00e9.txt"), ("😀.txt", r"\ud83d\ude00.txt")])
+def test_the_output_is_plain_ascii(tmp_path, capsys, name, written):
+    _, out, _ = run(capsys, "--json", write(tmp_path, name, 1))
+    assert out.isascii()
+    assert written in out.lower()
+    assert json.loads(out) == [{"file": name, "minutes": 1}]
+
+
 @pytest.mark.parametrize("bad", ["gone.txt", "folder", "latin1.txt"])
 def test_a_file_that_cannot_be_read(tmp_path, capsys, bad):
     (tmp_path / "folder").mkdir()
@@ -70,6 +85,7 @@ def test_a_file_that_cannot_be_read(tmp_path, capsys, bad):
 def test_no_file_can_be_read(capsys):
     code, out, err = run(capsys, "--json", "gone.txt")
     assert json.loads(out) == []
+    assert one_line(out)
     assert "gone.txt" in err
     assert code == 1
 
