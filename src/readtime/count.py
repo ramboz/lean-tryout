@@ -6,7 +6,7 @@ WORDS_PER_MINUTE = 200
 
 
 def words(text):
-    return len(re.findall(r"\w+(?:['’-]\w+)*", text))
+    return len(re.findall(r"\d+(?:[.,]\d+)+|\w+(?:['’-]\w+)*", text))
 
 
 def minutes(text, speed=WORDS_PER_MINUTE):
